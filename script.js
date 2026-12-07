@@ -97,10 +97,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       $('research-list').innerHTML = d.themes.map(t => {
         // Papers whose keywords.research names this theme.
         const pubs = d.publications.filter(p => pubKeywords(p).research.some(r => r.toLowerCase() === t.title.toLowerCase()));
-        // People whose own `research` array names this theme (current members first).
+        // Current (non-alumni) people whose own `research` array names this theme.
         const members = d.people
-          .filter(p => (p.research || []).some(r => r.toLowerCase() === t.title.toLowerCase()))
-          .sort((a, b) => (a.isAlumni ? 1 : 0) - (b.isAlumni ? 1 : 0));
+          .filter(p => !p.isAlumni && (p.research || []).some(r => r.toLowerCase() === t.title.toLowerCase()));
         return `
         <article class="research-theme fade-in" id="${t.id}">
           <div class="research-head">
@@ -136,11 +135,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
     } // end research-list guard
 
-    /* ── People (current grouped by role, then alumni as a flat grid) ── */
+    /* ── People (current members, then alumni; each sorted by role) ── */
     if ($('people-container')) {
       // Anyone whose role isn't listed here sorts after everyone who is, in JSON order.
       const ROLE_ORDER = [
         'Principal Investigator',
+        'Postdoctoral Researcher',
         'Research Scientist',
         'PhD Student',
         'Research Engineer',
@@ -154,13 +154,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Array.sort is stable, so people who share a role keep their JSON order.
       const byRole = people => [...people].sort((a, b) => roleRank(a.role) - roleRank(b.role));
 
-      // Alumni share one mixed group, so their tile also shows the role they held.
+      // Groups mix roles, so every tile shows the person's role.
       const personCard = p => `
         <a class="person-card" href="/people/${slugify(p.name)}" aria-label="View profile of ${p.name}">
           <img class="person-photo" src="${abs(p.photo)}" alt="${p.name}" loading="lazy" />
           <div class="person-info">
             <div class="person-name">${p.name}</div>
-            ${p.isAlumni ? `<div class="person-role">${p.title || p.role}</div>` : ''}
+            <div class="person-role">${p.role}</div>
           </div>
         </a>`;
 
@@ -175,14 +175,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>`;
 
-      // Current members get one group per role, in seniority order (current is already sorted).
-      const roles = [...new Set(current.map(p => p.role))];
-      const roleGroups = roles.map(role => {
-        const members = current.filter(p => p.role === role);
-        return group(members.length > 1 ? `${role}s` : role, members);
-      }).join('');
-
-      $('people-container').innerHTML = roleGroups + group('Alumni', alumni);
+      $('people-container').innerHTML = group('Current Members', current) + group('Alumni', alumni);
     } // end people-container guard
 
     /* ── Person profile page (/people/<name>) ─────────────── */

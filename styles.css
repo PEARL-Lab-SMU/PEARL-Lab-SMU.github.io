@@ -41,9 +41,9 @@
   /* ── Structure & Typography ── */
   --radius: 8px;
   /* Slightly rounder corners often look better in dark mode */
-  --ff-serif: 'Playfair Display', Georgia, serif;
-  --ff-sans: 'DM Sans', system-ui, sans-serif;
-  --ff-mono: 'DM Mono', monospace;
+  --ff-serif: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif;  /* display (stand-in for Neue Haas Grotesk Display) */
+  --ff-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;  /* text (stand-in for Neue Haas Grotesk Text) */
+  --ff-mono: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;  /* labels: same grotesk family, no monospace */
   --nav-h: 72px;
   --max: 1100px;
   --ease: cubic-bezier(.4, 0, .2, 1);
@@ -184,15 +184,6 @@ section {
 
 section+section {
   padding-top: 1rem;
-}
-
-.section-label {
-  font-family: var(--ff-mono);
-  font-size: .72rem;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: .75rem;
 }
 
 h1,
